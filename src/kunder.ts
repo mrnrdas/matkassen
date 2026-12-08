@@ -37,7 +37,7 @@ export class Kundregister {
     if (!EPOSTFORMAT.test(epost)) throw new Fel('OGILTIG_EPOST', 400);
     if (!POSTNUMMERFORMAT.test(postnummer)) throw new Fel('OGILTIGT_POSTNUMMER', 400);
     if (!arILeveransomrade(postnummer)) throw new Fel('UTANFOR_LEVERANSOMRADE', 400);
-    if (this.hittaViaEpost(epost)) throw new Fel('EPOST_FINNS', 400);
+    if (this.hittaViaEpost(epost)) throw new Fel('EPOST_FINNS', 409);
 
     const kund: Kund = {
       id: `k-${this.nastaNummer++}`,
