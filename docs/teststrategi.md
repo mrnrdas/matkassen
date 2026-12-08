@@ -21,6 +21,7 @@ Every risk is classified by **Probability** (1–3: Low/Medium/High), **Conseque
 | **R-08** | **API contract status mismatch (`src/kunder.ts` vs. `openapi.yaml`):** Duplicate email throws HTTP `400` instead of contract-mandated `409` (`EPOST_FINNS`), breaking API clients. | High (3) | Low (1) | **3** | **Agent** | Integration |
 | **R-09** | **Picklist integrity (`src/bestallningar.ts`):** `/plocklista?vecka=...` accidentally including `AVBOKAD` orders or orders from other weeks. | Low (1) | High (3) | **3** | **Business** | Unit + Integration |
 | **R-10** | **End-to-end UI checkout & cancellation flow (`public/app.js`):** Frontend fails to chain `/kunder` -> `/bestallningar`, misformats öre, hides error banners, or breaks cancellation button. | Med (2) | High (3) | **6** | **Business** | E2E |
+| **R-11** | **Scheduler vs. domain timezone / DST drift (added post-incident):** Scheduled jobs (`Europe/Stockholm`) and domain cutoffs diverging across CET/CEST DST transitions (`UTC+1` vs `UTC+2`). | Med (2) | High (3) | **6** | **Business** | Unit |
 
 ### What the Agent Found vs. What Only Business/Domain Review Found
 * **Agent-identified risks (4 risks: `R-02`, `R-04`, `R-05`, `R-08`, plus `R-07`):** Code-level defects visible by comparing conditionals, error codes, and mocks against explicit literals (`> 80000` vs `>=`, `400` vs `409`, `avboka` early-return guard, weak mock-only `bestallningar.test.ts`).

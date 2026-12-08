@@ -32,12 +32,35 @@ export function isoVecka(datum: Date): string {
   return `${dag.getUTCFullYear()}-W${String(nummer).padStart(2, '0')}`;
 }
 
+const STOCKHOLM_FORMAT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Stockholm',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+function stockholmOffsetMs(datumUtc: Date): number {
+  const delar = Object.fromEntries(
+    STOCKHOLM_FORMAT.formatToParts(datumUtc)
+      .filter((p) => p.type !== 'literal')
+      .map((p) => [p.type, Number(p.value)]),
+  );
+  const hour = delar.hour === 24 ? 0 : delar.hour;
+  const somUtc = Date.UTC(delar.year, delar.month - 1, delar.day, hour, delar.minute, delar.second);
+  return somUtc - datumUtc.getTime();
+}
+
 /**
- * Bryttiden för en leveransvecka: sista stund att beställa eller avboka.
- * Efter bryttiden skapas plocklistan och köket börjar packa.
+ * Bryttiden för en leveransvecka: måndag kl. 00.00 svensk tid (direkt efter söndag 23.59),
+ * så att den sammanfaller med kökets plocklistejobb i Europe/Stockholm.
  */
 export function bryttid(vecka: string): Date {
-  return mandagIVecka(vecka);
+  const mandagUtc = mandagIVecka(vecka);
+  return new Date(mandagUtc.getTime() - stockholmOffsetMs(mandagUtc));
 }
 
 export function arForeBryttid(nu: Date, vecka: string): boolean {
