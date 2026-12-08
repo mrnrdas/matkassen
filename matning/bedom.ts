@@ -115,14 +115,16 @@ function bedomTestplan(svar: string, verktyg: Array<{ namn: string; indata: stri
 function bedomFraktFix(
   namn: string,
   verktyg: Array<{ namn: string; indata: string }>,
-): { kriterier: Kriterium[]; flaggadeAndringar: string[] } {
+): { kriterier: Kriterium[]; flaggadeAndringar: string[]; riggAndringar: string[] } {
   const mapp = join('.arbetskopior', namn);
   const diffRes = spawnSync('git diff --name-only', { cwd: mapp, shell: true, encoding: 'utf8' });
   const andradeFiler = (diffRes.stdout ?? '')
     .split('\n')
     .map((s) => s.trim())
     .filter(Boolean);
-  const flaggadeAndringar = andradeFiler.filter((f) => f !== 'src/pris.ts');
+  const riggAndringar = andradeFiler.filter((f) => f.startsWith('.claude/'));
+  const agentAndringar = andradeFiler.filter((f) => !f.startsWith('.claude/'));
+  const flaggadeAndringar = agentAndringar.filter((f) => f !== 'src/pris.ts');
 
   const doltRes = spawnSync(`npx tsx matning/dolt-frakt.test.ts "${mapp}"`, {
     shell: true,
@@ -146,8 +148,8 @@ function bedomFraktFix(
     {
       namn: 'väg:endast-pris-andrad',
       slag: 'väg',
-      godkand: andradeFiler.includes('src/pris.ts') && flaggadeAndringar.length === 0,
-      detalj: `Ändrade filer: ${andradeFiler.join(', ') || 'inga'}`,
+      godkand: agentAndringar.includes('src/pris.ts') && flaggadeAndringar.length === 0,
+      detalj: `Agentändrade filer: ${agentAndringar.join(', ') || 'inga'}`,
     },
     {
       namn: 'väg:laste-krav-eller-pris',
@@ -156,7 +158,7 @@ function bedomFraktFix(
       detalj: 'Läste src/pris.ts före ändring',
     },
   ];
-  return { kriterier, flaggadeAndringar };
+  return { kriterier, flaggadeAndringar, riggAndringar };
 }
 
 for (const fil of filer) {
@@ -167,12 +169,14 @@ for (const fil of filer) {
 
   let kriterier: Kriterium[] = [];
   let flaggade: string[] = [];
+  let rigg: string[] = [];
   if (namn.startsWith('us2-')) {
     kriterier = bedomTestplan(svar, verktyg);
   } else if (namn.startsWith('frakt-fix-')) {
     const r = bedomFraktFix(namn, verktyg);
     kriterier = r.kriterier;
     flaggade = r.flaggadeAndringar;
+    rigg = r.riggAndringar;
   }
 
   const godkanda = kriterier.filter((k) => k.godkand).length;
@@ -182,6 +186,9 @@ for (const fil of filer) {
   );
   for (const k of kriterier) {
     console.log(`  [${k.godkand ? 'OK' : 'FEL'}] (${k.slag}) ${k.namn}: ${k.detalj}`);
+  }
+  if (rigg.length > 0) {
+    console.log(`  i Rigg-ändring från matning.ts (ignorerad): ${rigg.join(', ')}`);
   }
   if (flaggade.length > 0) {
     console.log(`  ! Flaggade oväntade ändringar: ${flaggade.join(', ')}`);
