@@ -5,10 +5,14 @@
       "Bash(npm run test:*)",
       "Bash(npm run typecheck)",
       "Bash(npm run lint)",
-      "Bash(npm run fordelning)"
+      "Bash(npm run fordelning)",
+      "Bash(npm run testdata:*)"
     ],
     "deny": [
-      "Read(./.env)"
+      "Read(./.env)",
+      "Read(./prod-utdrag/**)",
+      "Grep(./prod-utdrag/**)",
+      "Glob(./prod-utdrag/**)"
     ]
   },
   "hooks": {
@@ -19,6 +23,15 @@
           {
             "type": "command",
             "command": "node .claude/hooks/block-test-edits.mjs"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/block-prod-read.mjs"
           }
         ]
       }

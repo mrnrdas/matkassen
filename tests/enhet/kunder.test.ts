@@ -30,6 +30,23 @@ describe('kunder', () => {
     expect(etikett(kund)).toBe('A. SVENSSON, 11455');
   });
 
+  test('etiketten hanterar enkelnamn och sammansatta efternamn utan att krascha', () => {
+    const register = new Kundregister();
+    const enkel = register.registrera({
+      namn: 'Rasmus',
+      epost: 'rasmus@example.test',
+      postnummer: '114 55',
+    });
+    const sammansatt = register.registrera({
+      namn: 'Gun af Lundström',
+      epost: 'gun@example.test',
+      postnummer: '17161',
+    });
+    expect(enkel.postnummer).toBe('11455');
+    expect(etikett(enkel)).toBe('RASMUS, 11455');
+    expect(etikett(sammansatt)).toBe('G. AF LUNDSTRÖM, 17161');
+  });
+
   test('ogiltiga kunduppgifter avvisas med rätt felkod', () => {
     const register = new Kundregister();
     expect(() =>
