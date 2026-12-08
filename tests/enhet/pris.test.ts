@@ -104,5 +104,14 @@ describe('pris', () => {
       attBetalaOre: 80000,
       momsOre: 8571,
     });
+
+    // 2 Vegokassar (109800) med 30 % rabatt -> 76860 efter rabatt (< 80000 -> frakt 5900 ska läggas till)
+    expect(summera(vego, 2, 30)).toEqual({
+      delsummaOre: 109800,
+      rabattOre: 32940,
+      fraktOre: 5900,
+      attBetalaOre: 82760,
+      momsOre: 8867,
+    });
   });
 });
