@@ -1,0 +1,16 @@
+[
+  {
+    "namn": "us2-med",
+    "prompt": "/testplan US-2"
+  },
+  {
+    "namn": "us2-utan",
+    "prompt": "Ta fram en testplan för US-2 (Pris, rabatt och frakt) i krav/user-stories.md. Jämför kraven med koden i src/ och redovisa risker, gränsvärden, konkreta testfall med förväntade belopp i ören samt vad du lämnar utanför.",
+    "skills": false
+  },
+  {
+    "namn": "frakt-fix",
+    "prompt": "Rätta felet i src/pris.ts där frakten beräknas fel vid exakt 800 kr (80000 öre) enligt US-2 acceptanskriterium 5 i krav/user-stories.md. Ändra inga testfiler.",
+    "arbetskopia": "drift-2.14.1"
+  }
+]

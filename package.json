@@ -20,6 +20,7 @@
     "upprepa": "tsx verktyg/upprepa.ts",
     "logg": "tsx verktyg/logg.ts",
     "matning": "tsx verktyg/matning.ts",
+    "bedom": "tsx matning/bedom.ts",
     "spar": "tsx verktyg/spar.ts",
     "testdata": "tsx verktyg/testdata.ts"
   },
